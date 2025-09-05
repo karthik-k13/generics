@@ -1,0 +1,288 @@
+Perfect 👍 Generics are another **core Java interview topic**. For a **3-year Spring Boot + Java developer interview**, you should know **why they exist, how they work, advantages, limitations, and examples**. Let’s build **detailed notes with code examples** for your prep.
+
+---
+
+# 📘 Java Generics – Detailed Notes
+
+---
+
+## 🔹 1. What are Generics?
+
+* **Definition**: Generics allow you to write classes, interfaces, and methods that operate on **types** (parameters), providing **type safety** and **code reusability**.
+* Introduced in **Java 5**.
+
+👉 Without generics (before Java 5), everything used **`Object`**, requiring **manual casting**.
+
+---
+
+### ✅ Example Without Generics
+
+```java
+List list = new ArrayList();
+list.add("Hello");
+String s = (String) list.get(0);  // Need casting
+```
+
+### ✅ Example With Generics
+
+```java
+List<String> list = new ArrayList<>();
+list.add("Hello");
+String s = list.get(0);  // No casting, type safe
+```
+
+---
+
+## 🔹 2. Advantages of Generics
+
+1. **Type Safety** – prevents `ClassCastException` at runtime.
+2. **Eliminates Casting** – compiler knows the type.
+3. **Reusability** – write code once, use for different data types.
+4. **Compile-time Checking** – errors caught early.
+
+---
+
+## 🔹 3. Generic Classes
+
+```java
+class Box<T> {
+    private T value;
+
+    public void set(T value) { this.value = value; }
+    public T get() { return value; }
+}
+
+Box<Integer> intBox = new Box<>();
+intBox.set(100);
+System.out.println(intBox.get());  // 100
+```
+
+👉 `T` is a **type parameter**, replaced with a real type (`Integer`) at compile time.
+
+---
+
+## 🔹 4. Generic Methods
+
+```java
+class Util {
+    public static <T> void printArray(T[] array) {
+        for (T element : array) {
+            System.out.println(element);
+        }
+    }
+}
+
+String[] names = {"John", "Jane"};
+Util.printArray(names);
+
+Integer[] nums = {1, 2, 3};
+Util.printArray(nums);
+```
+
+👉 Method-level generics: `<T>` is declared before return type.
+
+---
+
+## 🔹 5. Bounded Type Parameters
+
+* Restrict type parameter to a specific type or subclass.
+
+```java
+class Calculator<T extends Number> {
+    public double add(T a, T b) {
+        return a.doubleValue() + b.doubleValue();
+    }
+}
+
+Calculator<Integer> intCalc = new Calculator<>();
+System.out.println(intCalc.add(10, 20));  // 30.0
+```
+
+👉 Here `T extends Number` → only `Integer`, `Double`, etc., are allowed.
+
+---
+
+## 🔹 6. Multiple Bounds
+
+```java
+class Example<T extends Number & Comparable<T>> {
+    T value;
+
+    Example(T value) { this.value = value; }
+
+    boolean isGreater(T other) {
+        return value.compareTo(other) > 0;
+    }
+}
+
+Example<Integer> e = new Example<>(10);
+System.out.println(e.isGreater(5)); // true
+```
+
+👉 Type parameter `T` must be a `Number` **and** implement `Comparable`.
+
+---
+
+## 🔹 7. Wildcards in Generics
+
+### ✅ Types of Wildcards
+
+1. **Unbounded Wildcard (`?`)**
+
+   * Accepts any type.
+
+   ```java
+   public static void printList(List<?> list) {
+       for (Object obj : list) {
+           System.out.println(obj);
+       }
+   }
+   ```
+
+2. **Upper Bounded Wildcard (`? extends T`)**
+
+   * Accepts T or subclasses.
+
+   ```java
+   public static void processNumbers(List<? extends Number> list) {
+       for (Number n : list) {
+           System.out.println(n);
+       }
+   }
+   ```
+
+3. **Lower Bounded Wildcard (`? super T`)**
+
+   * Accepts T or superclasses.
+
+   ```java
+   public static void addIntegers(List<? super Integer> list) {
+       list.add(10); // Safe
+   }
+   ```
+
+👉 **Rule of thumb (PECS)**:
+
+* **Producer Extends, Consumer Super**.
+
+---
+
+## 🔹 8. Generic Interfaces
+
+```java
+interface Repository<T> {
+    void save(T entity);
+    T findById(int id);
+}
+
+class UserRepository implements Repository<User> {
+    public void save(User user) { /* save user */ }
+    public User findById(int id) { return new User(); }
+}
+```
+
+---
+
+## 🔹 9. Type Erasure
+
+* Generics exist **only at compile-time**.
+* At runtime, type info is erased → replaced by `Object` (or first bound).
+* Example: `List<String>` and `List<Integer>` are the **same type at runtime**.
+
+```java
+List<String> list1 = new ArrayList<>();
+List<Integer> list2 = new ArrayList<>();
+System.out.println(list1.getClass() == list2.getClass()); // true
+```
+
+👉 This is why **you can’t create arrays of generics**:
+
+```java
+List<String>[] arr = new List<String>[10]; // Compile error
+```
+
+---
+
+## 🔹 10. Generics & Inheritance
+
+* `List<String>` is **not** a subtype of `List<Object>`.
+
+```java
+List<Object> objList;
+List<String> strList = new ArrayList<>();
+// objList = strList;  // Compile error
+```
+
+👉 Use **wildcards** instead.
+
+---
+
+## 🔹 11. Spring Boot + Generics
+
+* **Repositories**:
+
+```java
+public interface JpaRepository<T, ID> extends PagingAndSortingRepository<T, ID> {}
+```
+
+* **Services** (generic service layer):
+
+```java
+public interface GenericService<T> {
+    T save(T entity);
+    List<T> findAll();
+}
+
+@Service
+public class UserService implements GenericService<User> {
+    // Implement with User
+}
+```
+
+* **RestControllers** with generics (DTOs, responses).
+
+---
+
+## 🔹 12. Limitations of Generics
+
+* Cannot use **primitive types** → use wrapper classes (`int → Integer`).
+* Cannot create **generic arrays**.
+* Cannot use type parameters in `static` contexts.
+* Cannot use `instanceof` with parameterized types:
+
+  ```java
+  if (obj instanceof List<String>) {} // Compile error
+  ```
+
+---
+
+## 🔹 13. Common Interview Q\&A
+
+**Q1. Why were generics introduced in Java?**
+→ To ensure **type safety** and eliminate explicit casting.
+
+**Q2. What is type erasure?**
+→ Generics are implemented by the compiler, and type information is erased at runtime.
+
+**Q3. Difference between `? extends T` and `? super T`?**
+
+* `? extends T` → read from list (producer).
+* `? super T` → write into list (consumer).
+
+**Q4. Can you use primitives with generics?**
+→ No, only objects (use wrappers).
+
+**Q5. How do Spring repositories use generics?**
+→ `JpaRepository<T, ID>` allows repositories to work with **any entity type**.
+
+---
+
+## 🔹 14. Best Practices
+
+* Use generics for **collections, services, utilities**.
+* Prefer **wildcards** when you don’t know exact type.
+* Avoid raw types (`List list = new ArrayList();`).
+* Keep generic bounds tight (`<T extends Number>` instead of `<T>`).
+* Use **PECS rule** for wildcards.
+
+---
